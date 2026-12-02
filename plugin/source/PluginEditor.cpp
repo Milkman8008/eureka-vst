@@ -118,7 +118,8 @@ namespace ambika_plugin
                           &control (*voice, "part_portamento", "Glide", CS::Knob),
                           &control (*voice, "part_octave", "Octave", CS::Knob),
                           &control (*voice, "part_tuning", "Tune", CS::Knob),
-                          &control (*voice, "part_spread", "Spread", CS::Knob) };
+                          &control (*voice, "part_spread", "Spread", CS::Knob),
+                          &control (*voice, "part_raga", "Raga (tuning)", CS::Combo) };
 
         for (int i = 0; i < 3; ++i)
         {
@@ -194,8 +195,10 @@ namespace ambika_plugin
             voiceControls[0]->setBounds (row.removeFromLeft (w).reduced (3, 0));
             voiceControls[1]->setBounds (row.reduced (3, 0));
             c.removeFromTop (4);
-            std::vector<ParameterControl*> knobs (voiceControls.begin() + 2, voiceControls.end());
-            layoutGrid (knobs, c, 2, 78);
+            voiceControls[8]->setBounds (c.removeFromTop (46).reduced (3, 0));
+            c.removeFromTop (4);
+            std::vector<ParameterControl*> knobs (voiceControls.begin() + 2, voiceControls.begin() + 8);
+            layoutGrid (knobs, c, 3, 78);
         }
 
         // Row 2: envelopes with their LFOs, and the voice LFO.

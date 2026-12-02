@@ -189,7 +189,8 @@ uint8_t Engine::DirectCards(uint8_t channel, uint8_t note) const {
   for (uint8_t v = 0; v < kNumVoices; ++v) {
     const uint8_t owner = voice_parts_[v];
     if (owner < kNumParts && mappings_[owner].receive_channel(channel) &&
-        mappings_[owner].accept_note(note) && !parts_[owner].sequencing()) {
+        mappings_[owner].accept_note(note) && !parts_[owner].sequencing() &&
+        parts_[owner].AcceptNote(note)) {
       mask |= 1 << v;
     }
   }

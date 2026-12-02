@@ -232,6 +232,20 @@ int main()
     }
     check (matches, "every patch parameter matches the program's bytes");
     check (get (processor, "p2_filter_model") == 0.0f, "Ambika programs use the Ambika SVF");
+    {
+        // The raga (PartData byte 4) comes with the program.
+        const auto bytes = rawPart != nullptr ? rawPart->data : std::vector<uint8_t>();
+        if (rawPatch != nullptr && bytes.size() > 4)
+        {
+            ambika_format::Bundle ragaProgram;
+            ragaProgram.name = "raga test";
+            ragaProgram.objects.push_back (*rawPatch);
+            ragaProgram.objects.push_back (*rawPart);
+            ragaProgram.objects.back().data[4] = 6;  // bhairav
+            check (presets.loadAmbika (2, ragaProgram, juce::File()).wasOk() && get (processor, "p3_part_raga") == 6.0f,
+                   "an Ambika program brings its raga");
+        }
+    }
     if (rawPart != nullptr)
     {
         // The program's arpeggiator settings and sequences come along.

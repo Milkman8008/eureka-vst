@@ -115,6 +115,16 @@ to cards whose part covers it.
 cards 1+2, then 3+4, then 5+6; with 3, cards 1-3 then 4-6. Unison voices are
 detuned by each part's Spread. The sustain pedal holds notes in all modes.
 
+**Raga** (`part_raga`, PartData byte 4): 0 = equal temperament, 1..31 =
+`lookup_table_table[raga]` of `controller/resources.cc` (just, pythagorean,
+1/4 eb/e/ea, then 26 ragas; bageshree uses kafi's table, rasia is beyond the
+hardware's range). The build extracts the tables and that index order from
+the firmware source into `controller_tables.cc`. As in `Part::TuneNote` /
+`AcceptNote`, each table shifts its note of the octave in 1/128 semitone, and
+32767 marks a note outside the raga, which is not played: keys in every voice
+mode, arpeggiator and sequencer notes. Unlike the firmware, note-offs are not
+filtered, so changing the raga while holding a key cannot leave it stuck.
+
 ## Filters
 
 Each part chooses its filter on the Synth page:
@@ -324,14 +334,14 @@ six parts with their keyboard splits and voice assignment), or add files and
 whole folders to the library as eureka! presets in `presets/Imported`
 (multis become one preset per part). The patch maps one to one; from the part
 settings, volume, octave, tuning, spread, legato, portamento and voicing are
-used (chain mode becomes poly). Sequences and arpeggiator settings are
-imported too (sequence lengths above 16 are clamped); ragas are ignored.
+used (chain mode becomes poly), and the raga. Sequences and arpeggiator
+settings are imported too (sequence lengths above 16 are clamped).
 `.SEQ` files load into the edited part only (they are not sounds, so folder
 imports skip them).
 
 ## Not in this version
 
-- Ragas/microtuning, CC-to-parameter mapping and NRPN.
+- CC-to-parameter mapping and NRPN.
 - The two 4-pole Ambika filter cards are not modelled (the Ambika SVF and the
   Surge filters are available instead).
 

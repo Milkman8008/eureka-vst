@@ -94,6 +94,18 @@ static_assert(sizeof(kSubOscillatorWaveforms) /
 
 const char* const kFilterModes[] = { "lp", "bp", "hp" };
 
+// The controller's raga names (controller/resources/strings.py), in the order
+// of its raga setting.
+const char* const kRagaNames[] = {
+  "equal", "just", "pythagorean", "1/4 eb", "1/4 e", "1/4 ea",
+  "bhairav", "gunakri", "marwa", "shree", "purvi", "bilawal", "yaman",
+  "kafi", "bhimpalasree", "darbari", "bageshree", "rageshree", "khamaj",
+  "mi'mal", "parameshwari", "rangeshwari", "gangeshwari", "kameshwari",
+  "pa. kafi", "natbhairav", "m.kauns", "bairagi", "b.todi", "chandradeep",
+  "kaushik todi", "jogeshwari",
+};
+static_assert(sizeof(kRagaNames) / sizeof(kRagaNames[0]) == kNumRagas, "raga names");
+
 const char* const kLfoShapes[] = {
   "tri", "sqr", "s&h", "ramp",
   "hrm2", "hrm3", "hrm5", "grg1", "grg2", "bat1", "bat2", "spk1", "spk2",
@@ -350,6 +362,7 @@ class ParameterTable {
       AddPart("pattern_legato" + n, "Pattern Tie " + n, PART_PATTERN_LEGATO + step,
               0, 1, kOffOn, "Pattern");
     }
+    AddPart("part_raga", "Raga", PART_RAGA, 0, kNumRagas - 1, kRagaNames);
   }
 
   const char* const* ArpPatternNames() {
@@ -446,6 +459,7 @@ int GetPartField(const PartSettings& settings, uint8_t field) {
     case PART_ARP_OCTAVE: return settings.arp_octave;
     case PART_ARP_PATTERN: return settings.arp_pattern;
     case PART_ARP_DIVIDER: return settings.arp_divider;
+    case PART_RAGA: return settings.raga;
     default: break;
   }
   if (field >= PART_SEQUENCE_LENGTH && field < PART_SEQUENCE_LENGTH + kNumSequences) {
@@ -486,6 +500,7 @@ void SetPartField(PartSettings* settings, uint8_t field, int value) {
     case PART_ARP_OCTAVE: settings->arp_octave = clamp(1, 4); return;
     case PART_ARP_PATTERN: settings->arp_pattern = clamp(0, kNumArpeggiatorPatterns - 1); return;
     case PART_ARP_DIVIDER: settings->arp_divider = clamp(0, kNumSyncedLfoRates - 1); return;
+    case PART_RAGA: settings->raga = clamp(0, kNumRagas - 1); return;
     default: break;
   }
   if (field >= PART_SEQUENCE_LENGTH && field < PART_SEQUENCE_LENGTH + kNumSequences) {

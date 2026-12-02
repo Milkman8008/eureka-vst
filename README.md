@@ -48,6 +48,8 @@ standalone app for macOS, and as VST3 and a standalone app for Windows.
 
 ## What's new
 
+- **Raga tuning**: the Ambika's ragas and microtunings, per part (Synth
+  page, Voice panel, **Raga (tuning)**). See [Ragas](#ragas-and-microtuning).
 - **Save multi**: saves the whole instrument as one multi: all six parts
   exactly as they are, plus the voice setup. See [Multis](#multis).
 - **Colour picker**: a colour wheel and random colour palettes replace the
@@ -168,8 +170,26 @@ means it has changed since it was loaded or saved.
 
   Frequency, resonance, the envelope 2 amount and the LFO 2 amount work with
   every model. The display shows the response curve.
-- **Voice**: voicing (poly, mono, 2x unison, cyclic), legato, volume, pan,
-  glide, octave, tune and unison spread.
+- **Voice**: voicing (poly, mono, 2x unison, cyclic), legato, the raga
+  (below), volume, pan, glide, octave, tune and unison spread.
+
+#### Ragas and microtuning
+
+**Raga (tuning)** retunes the part's notes the way the Ambika does. Each
+note of the octave gets its own fine tuning, and in the ragas, keys for
+notes the raga leaves out don't play.
+
+- **equal**: normal tuning (the default).
+- **just**, **pythagorean**: just intonation and Pythagorean tuning, from C.
+- **1/4 eb**, **1/4 e**, **1/4 ea**: E (and B or A) a quarter tone lower,
+  for Arabic and Turkish scales.
+- 26 Indian ragas, from **bhairav** to **jogeshwari**: the notes (swaras) of
+  each raga, laid out on the keys from C (Sa), tuned in shrutis. Keys for
+  notes outside the raga are silent, so you can play freely on the keyboard.
+
+The raga applies to the arpeggiator and sequencer too: a pattern note
+outside the raga is skipped. It is saved in presets and multis, and Ambika
+programs and multis bring their raga with them.
 - **Envelope 1-3 / LFO 1-3**: three ADSR envelopes and three LFOs; the LFOs
   can sync to the host tempo. Envelope 2 shapes the filter (Env 2 amount)
   and, through the modulation matrix, the volume. Envelopes 1 and 3 are free
@@ -313,7 +333,6 @@ your files in **Documents/eureka/skin** and reopen the plug-in window.
 
 ## Not included (yet)
 
-- Ragas and microtuning
 - The Ambika's 4-pole filter cards (the Ambika SVF, Surge and Ripples
   filters are available instead)
 

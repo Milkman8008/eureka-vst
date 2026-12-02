@@ -87,6 +87,28 @@ ambika_extract_table(AMBIKA_ARP_PATTERNS "${AMBIKA_ROOT}/controller/resources.cc
 	"lut_res_arpeggiator_patterns")
 string(REPLACE "lut_res_arpeggiator_patterns[]" "arpeggiator_patterns[kNumArpeggiatorPatterns]"
 	AMBIKA_ARP_PATTERNS "${AMBIKA_ARP_PATTERNS}")
+# Raga / microtuning tables: the firmware reads table LUT_RES_SCALE_JUST +
+# raga - 1 of lookup_table_table (raga 1..31), where some ragas share a table.
+ambika_extract_table(AMBIKA_LOOKUP_TABLE_TABLE "${AMBIKA_ROOT}/controller/resources.cc"
+	"lookup_table_table\\[\\] = {[^}]*};" "lookup_table_table")
+string(REGEX MATCHALL "lut_res_scale_[a-z0-9_]+" AMBIKA_RAGA_ORDER "${AMBIKA_LOOKUP_TABLE_TABLE}")
+list(SUBLIST AMBIKA_RAGA_ORDER 0 31 AMBIKA_RAGA_ORDER)
+set(AMBIKA_RAGA_TABLES "")
+set(AMBIKA_RAGA_INDEX "")
+set(AMBIKA_RAGA_SEEN "")
+foreach(table IN LISTS AMBIKA_RAGA_ORDER)
+	if(NOT table IN_LIST AMBIKA_RAGA_SEEN)
+		ambika_extract_table(definition "${AMBIKA_ROOT}/controller/resources.cc"
+			"const prog_uint16_t ${table}\\[\\] PROGMEM = {[^}]*};" "${table}")
+		# Stored as uint16_t on the AVR but read as int16_t (negative shifts).
+		string(REPLACE "const prog_uint16_t" "static const int16_t" definition "${definition}")
+		string(REPLACE " PROGMEM" "" definition "${definition}")
+		string(APPEND AMBIKA_RAGA_TABLES "${definition}\n")
+		list(APPEND AMBIKA_RAGA_SEEN ${table})
+	endif()
+	string(APPEND AMBIKA_RAGA_INDEX "  ${table},\n")
+endforeach()
+
 string(REPLACE "static const" "const" AMBIKA_TICKS_PER_STEP "${AMBIKA_TICKS_PER_STEP}")
 string(REPLACE "static const" "const" AMBIKA_PHASE_PER_TICK "${AMBIKA_PHASE_PER_TICK}")
 # The last entry is 65536, which wraps to 0 in the firmware's 16-bit table.
@@ -114,6 +136,10 @@ ${AMBIKA_TICKS_PER_STEP}
 ${AMBIKA_PHASE_PER_TICK}
 
 ${AMBIKA_ARP_PATTERNS}
+
+${AMBIKA_RAGA_TABLES}
+const int16_t* const raga_tables[kNumRagas - 1] = {
+${AMBIKA_RAGA_INDEX}};
 
 }  // namespace plugin
 }  // namespace ambika

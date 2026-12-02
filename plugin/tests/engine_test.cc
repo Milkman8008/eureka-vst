@@ -844,7 +844,59 @@ void TestRipplesFilter() {
   }
 }
 
+// The controller's ragas: microtuning per note of the octave, and notes left
+// out of a raga are not played (controller Part::TuneNote / AcceptNote).
+void TestRagas() {
+  using namespace ambika::plugin;
+  const double rate = 48000.0;
+  for (int mode : { VOICE_MODE_PER_PART, VOICE_MODE_POLY }) {
+    const char* name = mode == VOICE_MODE_POLY ? "poly" : "per part";
+    Engine engine;
+    engine.Init(rate);
+    engine.SetVoiceMode(static_cast<uint8_t>(mode), 1);
+    // Plays a note alone; returns its pitch (1/128 semitone), -1 if silent.
+    auto play = [&](int raga, int note) {
+      PartSettings settings = engine.part(0).settings();
+      settings.raga = static_cast<uint8_t>(raga);
+      engine.part(0).SetSettings(settings);
+      engine.NoteOn(0, static_cast<uint8_t>(note), 100);
+      Render(engine, rate, 0.01);
+      int pitch = -1;
+      for (int v = 0; v < kNumVoices; ++v) {
+        if (engine.voice(v).gate()) pitch = engine.voice(v).pitch_target();
+      }
+      engine.NoteOff(0, static_cast<uint8_t>(note));
+      Render(engine, rate, 0.5);
+      return pitch;
+    };
+    char what[128];
+    std::snprintf(what, sizeof(what), "raga (%s): equal temperament by default", name);
+    Check(play(0, 64) == 64 * 128 && play(0, 62) == 62 * 128, what);
+    // Values from controller/resources.cc: just E is -17/128 semitone
+    // (a 5/4 third), 1/4 e lowers E by a quarter tone.
+    std::snprintf(what, sizeof(what), "raga (%s): just intonation and quarter tones", name);
+    Check(play(1, 64) == 64 * 128 - 17 && play(1, 67) == 67 * 128 + 2 &&
+          play(4, 76) == 76 * 128 - 64 && play(4, 62) == 62 * 128, what);
+    // Bhairav (raga 6): C# lowered, D is not part of the raga.
+    std::snprintf(what, sizeof(what), "raga (%s): bhairav retunes C# and leaves D silent", name);
+    Check(play(6, 61) == 61 * 128 - 12 && play(6, 62) == -1 && play(6, 60) == 60 * 128, what);
+    // Bageshree (16) uses kafi's table (13), as in the firmware.
+    std::snprintf(what, sizeof(what), "raga (%s): bageshree plays like kafi", name);
+    bool same = true;
+    for (int note = 60; note < 72; ++note) same = same && play(16, note) == play(13, note);
+    Check(same, what);
+  }
+  const ParameterInfo* raga = nullptr;
+  for (int i = 0; i < NumParameters(); ++i) {
+    if (std::string(GetParameter(i).id) == "part_raga") raga = &GetParameter(i);
+  }
+  Check(raga != nullptr && raga->max_value == 31 && std::string(raga->choices[0]) == "equal" &&
+            std::string(raga->choices[31]) == "jogeshwari",
+        "raga: 32 settings named as on the Ambika (equal ... jogeshwari)");
+}
+
 int main() {
+  TestRagas();
   TestArpeggiatorAndSequencer();
   TestRipplesFilter();
   TestSilenceAndNote(44100.0);

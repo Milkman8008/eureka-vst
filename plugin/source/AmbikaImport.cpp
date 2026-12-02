@@ -172,6 +172,7 @@ namespace ambika_plugin::ambika_format
             case PART_OCTAVE: return (int8_t) part[1];
             case PART_TUNING: return (int8_t) part[2];
             case PART_SPREAD: return part[3];
+            case PART_RAGA: return part[4] <= 31 ? part[4] : 0;  // 0 equal, 1..31 ragas
             case PART_LEGATO: return part[5];
             case PART_PORTAMENTO: return part[6];
             case PART_ARP_MODE: return part[7];

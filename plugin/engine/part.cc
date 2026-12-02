@@ -206,6 +206,12 @@ void Part::NoteOn(uint8_t note, uint8_t velocity) {
     NoteOff(note);
     return;
   }
+  // Keys outside the raga are ignored (they do not feed the arpeggiator
+  // either). Note-offs are not filtered, unlike the firmware, so changing the
+  // raga while a key is held cannot leave it stuck.
+  if (!AcceptNote(note)) {
+    return;
+  }
   if (sequencing() && pressed_keys_.size() == 0 && !transport_running_) {
     // Free-running clock: start the sequence on the first key, so it plays
     // at once and from its first step.
@@ -422,6 +428,9 @@ void Part::Stop() {
 }
 
 void Part::GeneratedNoteOn(uint8_t note, uint8_t velocity) {
+  if (!AcceptNote(note)) {
+    return;  // A transposed pattern note outside the raga.
+  }
   if (note_sink_ != nullptr) {
     note_sink_->PartNoteOn(index_, note, velocity);
   } else {
@@ -633,12 +642,27 @@ uint16_t Part::TuneNote(uint8_t midi_note) const {
   int16_t n = Clip(
       static_cast<int16_t>(midi_note) + S8U8Mul(settings_.octave, 12), 0, 127);
   int16_t note = U8U8Mul(n, 128);
+  // Apply microtuning.
+  if (settings_.raga) {
+    const int16_t shift = raga_tables[settings_.raga - 1][midi_note % 12];
+    if (shift != kRagaSilentNote) {
+      note += shift;
+    }
+  }
   // Apply part tuning.
   note += settings_.tuning;
   return note;
 }
 
+bool Part::AcceptNote(uint8_t midi_note) const {
+  return !settings_.raga ||
+         raga_tables[settings_.raga - 1][midi_note % 12] != kRagaSilentNote;
+}
+
 void Part::InternalNoteOn(uint8_t note, uint8_t velocity) {
+  if (!AcceptNote(note)) {
+    return;
+  }
   // The voicecard protocol sends velocity << 1 (voicecard_tx.cc).
   const uint8_t voice_velocity = velocity << 1;
   uint8_t retrigger_lfos = 0;

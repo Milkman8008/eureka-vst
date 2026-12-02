@@ -68,6 +68,7 @@ struct PartSettings {
   uint8_t volume = 120;
   int8_t octave = 0;
   int8_t tuning = 0;
+  uint8_t raga = 0;  // 0 = equal temperament, else controller raga table.
   uint8_t spread = 0;
   uint8_t legato = 0;
   uint8_t portamento_time = 0;
@@ -181,6 +182,8 @@ class Part {
   uint8_t current_step(uint8_t sequence) const { return current_step_[sequence]; }
   // The arpeggiator rhythm step (0..15) evaluated last, 0xff before the first.
   uint8_t current_rhythm_step() const { return current_rhythm_step_; }
+  // False for a note the part's raga leaves out (it is not played).
+  bool AcceptNote(uint8_t midi_note) const;
 
  private:
   void TouchLfos();
